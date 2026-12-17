@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitEscrow — Milestone escrow for freelance work on Stellar</title>
+<meta name="description" content="Client locks the budget, freelancer delivers milestone by milestone, silence auto-releases. Soroban smart contract on Stellar testnet.">
+<style>
+  :root { color-scheme: dark; --bg:#070b16; --panel:#0e1526; --panel2:#0a101f; --line:#1e2a47;
+    --text:#eef2fb; --muted:#9aa8c7; --accent:#ffb454; --accent2:#57d7ff; --ok:#4ade80;
+    --danger:#fb7185; --violet:#a78bfa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(900px 480px at 85% -10%, rgba(87,215,255,.14), transparent 60%),
+      radial-gradient(800px 500px at -10% 20%, rgba(255,180,84,.10), transparent 55%),
+      var(--bg);
+    color:var(--text); line-height:1.55; }
+  header, main, footer { max-width: 1020px; margin: 0 auto; padding-left:20px; padding-right:20px; }
+  header { padding-top: 46px; padding-bottom: 6px; position:relative; }
+  .orbit { position:absolute; right:10px; top:26px; width:150px; height:150px; opacity:.9; pointer-events:none; }
+  @media (max-width:640px){ .orbit{display:none} }
+  .kicker { color:var(--accent2); font-weight:700; letter-spacing:.14em; text-transform:uppercase; font-size:.78rem; }
+  h1 { margin:6px 0 8px; font-size:2.6rem; letter-spacing:-.03em; }
+  h1 span { color:var(--accent); }
+  .lede { color:var(--muted); max-width:720px; font-size:1.05rem; margin:0 0 10px; }
+  .lede b { color:var(--text); }
+  main { padding-top:10px; padding-bottom:56px; }
+  .card { background:linear-gradient(180deg, var(--panel), var(--panel2)); border:1px solid var(--line);
+    border-radius:16px; padding:22px; margin:16px 0; }
+  .card h2 { margin:0 0 6px; font-size:1.2rem; }
+  .card h3 { margin:20px 0 8px; font-size:.95rem; color:var(--accent2); }
+  .muted { color:var(--muted); font-size:.92rem; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:12px; }
+  .stat { background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .stat b { display:block; font-size:1.3rem; }
+  .stat span { color:var(--muted); font-size:.82rem; }
+  .mono { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:.85em; word-break:break-all; }
+  a { color:var(--accent2); }
+  button { background:var(--accent); color:#2a1802; border:0; border-radius:10px; padding:10px 16px;
+    font-weight:700; cursor:pointer; font-size:.95rem; }
+  button.secondary { background:transparent; color:var(--text); border:1px solid var(--line); }
+  button.ghost-danger { background:transparent; color:var(--danger); border:1px solid #4c1d2a; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  input, textarea { background:#0a101f; color:var(--text); border:1px solid var(--line);
+    border-radius:10px; padding:10px 12px; font-size:.95rem; width:100%; font-family:inherit; }
+  label { display:block; font-size:.85rem; color:var(--muted); margin:10px 0 4px; }
+  .field { flex:1 1 180px; min-width:150px; }
+  table { width:100%; border-collapse:collapse; font-size:.93rem; }
+  td, th { text-align:left; padding:9px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-size:.78rem; font-weight:800; letter-spacing:.04em; }
+  .pill.pending { background:#1e2a47; color:#b9c6e4; }
+  .pill.submitted { background:#4a3205; color:var(--accent); }
+  .pill.paid { background:#14532d; color:var(--ok); }
+  .pill.disputed { background:#4c1d2a; color:var(--danger); }
+  .pill.refunded { background:#26314d; color:#93a3bd; }
+  .pill.resolved { background:#2e1065; color:var(--violet); }
+  .timeline { margin:14px 0 2px; }
+  .ms { display:flex; gap:14px; padding:12px 0; border-bottom:1px dashed var(--line); }
+  .ms:last-child { border-bottom:0; }
+  .dot { flex:0 0 34px; height:34px; border-radius:50%; display:grid; place-items:center; font-weight:800;
+    border:2px solid var(--line); color:var(--muted); background:#0a101f; }
+  .ms.paid .dot { border-color:var(--ok); color:var(--ok); }
+  .ms.submitted .dot { border-color:var(--accent); color:var(--accent); }
+  .ms.disputed .dot { border-color:var(--danger); color:var(--danger); }
+  .ms.resolved .dot { border-color:var(--violet); color:var(--violet); }
+  .ms-body { flex:1; min-width:0; }
+  .ms-head { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .ms-amt { margin-left:auto; font-weight:800; }
+  #log { white-space:pre-wrap; background:#04070f; border:1px solid var(--line); border-radius:12px;
+    padding:12px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.82rem;
+    max-height:280px; overflow:auto; }
+  .warn { background:#2a1215; border:1px solid #7f1d1d; color:#fca5a5; border-radius:10px; padding:10px 12px; font-size:.88rem; }
+  .paths { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:12px; }
+  .path { border:1px solid var(--line); border-radius:14px; padding:16px; background:rgba(255,255,255,.02); }
+  .path h4 { margin:0 0 6px; font-size:1rem; }
+  .path p { margin:0; color:var(--muted); font-size:.92rem; }
+  .path .tag { font-size:.75rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+  footer { padding-bottom:44px; color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body>
+<header>
+  <svg class="orbit" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+    <circle cx="80" cy="80" r="16" fill="#ffb454"/>
+    <ellipse cx="80" cy="80" rx="72" ry="30" stroke="#57d7ff" stroke-width="1.6" transform="rotate(-24 80 80)"/>
+    <ellipse cx="80" cy="80" rx="72" ry="30" stroke="#a78bfa" stroke-width="1.2" opacity=".7" transform="rotate(38 80 80)"/>
+    <circle cx="138" cy="48" r="6" fill="#57d7ff"/>
+    <circle cx="34" cy="112" r="5" fill="#a78bfa"/>
+    <circle cx="118" cy="124" r="4" fill="#4ade80"/>
+  </svg>
+  <div class="kicker">Stellar Soroban · Testnet live</div>
+  <h1>Orbit<span>Escrow</span></h1>
+  <p class="lede">Milestone escrow for cross-border freelance work. The client <b>locks the budget</b>
+  in a smart contract, the freelancer delivers <b>milestone by milestone</b>, and if the client goes
+  silent past the review window, the money <b>auto-releases</b>. Nobody has to trust anybody first.</p>
+  <p class="muted">Built for Stellar Hacks: Full Orbit (14–29 Dec 2026). Every job below is read live
+  from the contract on Stellar testnet.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Live job board</h2>
+    <p class="muted">Pick a job ID to inspect its escrow state, milestones and payout totals —
+    straight from Soroban RPC, no backend.</p>
+    <div class="row">
+      <div class="field" style="flex:0 1 160px">
+        <label for="jobId">Job ID</label>
+        <input id="jobId" type="number" min="0" value="0">
+      </div>
+      <div><button id="refreshBtn">Refresh from testnet</button></div>
+      <div class="field">
+        <label>Contract</label>
+        <div class="mono" id="contractId" style="padding:10px 0">…</div>
+      </div>
+    </div>
+    <div id="jobState" style="margin-top:14px"><p class="muted">Loading job state from testnet…</p></div>
+    <div class="grid" id="stats"></div>
+    <h3>Milestones</h3>
+    <div id="milestones" class="timeline"><p class="muted">—</p></div>
+    <p class="muted">Contract: <a id="explorerLink" target="_blank" rel="noopener">stellar.expert explorer</a>
+      · Source: <a href="https://github.com/bangfadli121-arch/orbit-escrow" target="_blank" rel="noopener">github.com/bangfadli121-arch/orbit-escrow</a></p>
+  </section>
+
+  <section class="card">
+    <h2>Three ways money moves</h2>
+    <div class="paths">
+      <div class="path">
+        <div class="tag" style="color:var(--ok)">Approve</div>
+        <h4>Client says yes</h4>
+        <p>Freelancer submits a milestone with a deliverable link. Client approves and that
+        milestone pays out instantly — the rest stays locked.</p>
+      </div>
+      <div class="path">
+        <div class="tag" style="color:var(--accent)">Auto-release</div>
+        <h4>Client goes silent</h4>
+        <p>No approval and no dispute inside the review window? The freelancer claims the
+        milestone. Ghosting cannot trap earned money.</p>
+      </div>
+      <div class="path">
+        <div class="tag" style="color:var(--violet)">Arbiter split</div>
+        <h4>They disagree</h4>
+        <p>Either side escalates to an optional neutral arbiter, who splits the milestone
+        by percentage. Delivered work can never be refunded unilaterally.</p>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:14px">And if the job deadline passes with milestones never
+    submitted, the client reclaims exactly those amounts — no more, no less.</p>
+  </section>
+
+  <section class="card">
+    <h2>Try it — wallet actions (testnet)</h2>
+    <p class="muted">Connect Freighter on testnet, or paste a <b>testnet-only</b> secret key.
+    Never paste a mainnet key. Free testnet XLM: <a href="https://friendbot.stellar.org" target="_blank" rel="noopener">friendbot</a>.
+    Your role is decided by the job: the client funds/approves/refunds, the freelancer submits/claims,
+    the arbiter resolves.</p>
+    <div class="row">
+      <button id="connectBtn">Connect Freighter</button>
+      <span id="walletStatus" class="muted">Not connected</span>
+    </div>
+    <label for="secretInput">…or testnet secret key (S…)</label>
+    <input id="secretInput" type="password" placeholder="S..." autocomplete="off">
+
+    <h3>Act on the job above</h3>
+    <div class="row">
+      <div class="field" style="flex:0 1 160px">
+        <label for="msIdx">Milestone #</label>
+        <input id="msIdx" type="number" min="0" value="0">
+      </div>
+      <div class="field">
+        <label for="noteInput">Submission note (deliverable link / hash)</label>
+        <input id="noteInput" value="Delivered: https://example.com/work">
+      </div>
+      <div class="field" style="flex:0 1 200px">
+        <label for="bpsInput">Arbiter split — freelancer %</label>
+        <input id="bpsInput" type="number" min="0" max="100" value="70">
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button data-act="fund" disabled>Fund job (client)</button>
+      <button data-act="submit" class="secondary" disabled>Submit milestone (freelancer)</button>
+      <button data-act="approve" class="secondary" disabled>Approve (client)</button>
+      <button data-act="claim" class="secondary" disabled>Claim auto-release (freelancer)</button>
+      <button data-act="dispute" class="ghost-danger" disabled>Dispute</button>
+      <button data-act="resolve" class="secondary" disabled>Resolve split (arbiter)</button>
+      <button data-act="refund" class="secondary" disabled>Refund expired (client)</button>
+    </div>
+
+    <h3>Create a new job</h3>
+    <div class="row">
+      <div class="field"><label for="newTitle">Job title</label>
+        <input id="newTitle" value="Brand identity for a Surabaya roastery"></div>
+      <div class="field"><label for="newFreelancer">Freelancer address (G…)</label>
+        <input id="newFreelancer" placeholder="G..."></div>
+      <div class="field"><label for="newArbiter">Arbiter address (optional, G…)</label>
+        <input id="newArbiter" placeholder="G... (blank = none)"></div>
+    </div>
+    <label for="newMilestones">Milestones — one per line: <span class="mono">Title | XLM amount</span></label>
+    <textarea id="newMilestones" rows="3">Concepts | 4
+Revisions | 3
+Final files + guide | 3</textarea>
+    <div class="row">
+      <div class="field"><label for="newReview">Review window (seconds)</label>
+        <input id="newReview" type="number" min="30" value="86400"></div>
+      <div class="field"><label for="newDays">Deadline (days from now)</label>
+        <input id="newDays" type="number" min="1" value="14"></div>
+      <div><button id="createBtn" disabled>Create job</button></div>
+    </div>
+
+    <h3>Activity log</h3>
+    <div id="log">Ready.
+</div>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <table>
+      <tr><th>Step</th><th>What happens on-chain</th></tr>
+      <tr><td><b>1. Create</b></td><td>Client defines freelancer, optional arbiter, milestones with amounts, a review window and a deadline.</td></tr>
+      <tr><td><b>2. Fund</b></td><td>Client locks the full budget (native XLM via the Stellar Asset Contract) in the contract. The freelancer can verify the money exists before starting.</td></tr>
+      <tr><td><b>3. Submit</b></td><td>Freelancer marks a milestone delivered with a note linking the work. The review clock starts.</td></tr>
+      <tr><td><b>4. Release</b></td><td>Client approves, or stays silent and the freelancer auto-claims after the window, or an arbiter splits a dispute.</td></tr>
+      <tr><td><b>5. Refund</b></td><td>Past the deadline, never-submitted milestones return to the client. Submitted work is never clawed back.</td></tr>
+    </table>
+    <p class="muted">Why Stellar: near-zero fees make small milestones economical, settlement is
+    seconds, and XLM/USDC on Stellar already serve cross-border payouts — exactly the rails
+    Indonesian and other Southeast Asian freelancers get paid on.</p>
+  </section>
+</main>
+
+<footer>
+  OrbitEscrow · Soroban smart contract + static web app · Stellar testnet only · MIT licence ·
+  Contract ID: <span class="mono" id="footerContract">…</span>
+</footer>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

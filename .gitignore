@@ -1,0 +1,5 @@
+target/
+node_modules/
+scripts/node_modules/
+*.wasm
+.DS_Store

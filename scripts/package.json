@@ -1,0 +1,15 @@
+{
+  "name": "orbit-escrow-scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deploy and demo scripts for OrbitEscrow on Stellar testnet",
+  "scripts": {
+    "deploy": "node deploy.mjs",
+    "demo": "node demo.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  }
+}

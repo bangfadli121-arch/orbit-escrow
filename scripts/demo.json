@@ -1,0 +1,151 @@
+{
+  "contractId": "CB3BDIL3AMQH3DHO6FKOOHRM2FLG7GXZASKA3HCRR2N6FJNDI4JCME7F",
+  "accounts": {
+    "client": "GAKXHLBQSLIINUS445QLZ2EL7ZI2CPD7E6MNMPKMJ3A2TLZTWEX2LWTE",
+    "freelancer": "GCD5N2OYQAWFZA3EY2U6BUHGO3KFT5PVVRX6SHZCYBQNR5QCZFJ2R7MU",
+    "arbiter": "GCW4FNIPGN5R75AOXDBGA7SWOO6EDOTF2TC6QSWGX2PCFOKNUO5OGZTZ"
+  },
+  "steps": {
+    "create_job_a": {
+      "tx": "8884a3e69c5d6ca4726020af9242d943feacf1e2bfa5fba5046305edf2150175",
+      "jobId": 0,
+      "totalXlm": "10",
+      "milestonesXlm": [
+        5,
+        3,
+        2
+      ]
+    },
+    "fund_a": {
+      "tx": "a22ae726b7f472bcf48dbbf048ac3422e2a666ac52afe6eb7b68861ecfb59a7f",
+      "escrowLockedStroops": "100000000"
+    },
+    "create_job_b": {
+      "tx": "c0289ced3fad97f9956a8953ddee73b9c227f8c876335660f5744cfa1bdbdf42",
+      "jobId": 1,
+      "totalXlm": "8",
+      "deadline": 1797511689
+    },
+    "fund_b": {
+      "tx": "ec77a6b3a9be5118b0f4624f44ab191b957cef454879b5e4dbae96f091e5e776"
+    },
+    "submit_a0": {
+      "tx": "d949c9d297c8ee3bcde812140a73209a90d676abad8e8501b610a82d738ae84a"
+    },
+    "approve_a0": {
+      "tx": "f9c24f51359aaff823dfbbb26cbcbdcbc3e18d951597dd92cda557d451c7c0e0",
+      "freelancerBefore": "9999.9977116",
+      "freelancerAfter": "10004.9977116",
+      "freelancerDeltaXlm": "5.0000000"
+    },
+    "submit_a1": {
+      "tx": "426bbf34a9bf9ca4c1822eb755fcb26ce3e7ec9bfd5010dcb01aa2d1e197d70c",
+      "claimableAt": 1797511619
+    },
+    "claim_a1": {
+      "tx": "8f207d5456b95e0603ec85fefeb302b7b379ab79c230f39f3609d3a3eb7c89fd",
+      "freelancerBefore": "10004.9952144",
+      "freelancerAfter": "10007.9941683",
+      "freelancerDeltaXlm": "2.9989539",
+      "note": "3 XLM minus the claim tx fee paid by the freelancer"
+    },
+    "submit_a2": {
+      "tx": "f14aac6c80d8db2a305f926c606310efc66e509cbaaf8756bdb2d3349bff0811"
+    },
+    "dispute_a2": {
+      "tx": "2f7e64644230046bec6d0dc164d0f2f1dc970ee5dd77d94cab4f65fdaabccbba"
+    },
+    "resolve_a2": {
+      "tx": "7772d79e0e1d4a89dd3d9a310fc60b6b2aa42998ff0987de11b9d36ecc3d178e",
+      "freelancerDeltaXlm": "1.4000000",
+      "clientDeltaXlm": "0.6000000",
+      "note": "expect freelancer +1.4000000, client +0.6000000 (neither pays this tx fee)"
+    },
+    "refund_b": {
+      "tx": "2ed569abfc71d5252bdfe20713a8acf114e6c0a6eaa79f0a8acd2f3d1ba6bd60",
+      "clientBefore": "9975.9860596",
+      "clientAfter": "9983.9850334",
+      "clientDeltaXlm": "7.9989738",
+      "note": "8 XLM minus the refund tx fee paid by the client"
+    }
+  },
+  "balancesStart": {
+    "client": "9993.5664093",
+    "freelancer": "10000.0000000"
+  },
+  "jobA": {
+    "arbiter": "GCW4FNIPGN5R75AOXDBGA7SWOO6EDOTF2TC6QSWGX2PCFOKNUO5OGZTZ",
+    "cancelled": false,
+    "client": "GAKXHLBQSLIINUS445QLZ2EL7ZI2CPD7E6MNMPKMJ3A2TLZTWEX2LWTE",
+    "created_at": "1797511534",
+    "deadline": "1797515130",
+    "freelancer": "GCD5N2OYQAWFZA3EY2U6BUHGO3KFT5PVVRX6SHZCYBQNR5QCZFJ2R7MU",
+    "funded": true,
+    "paid_out": "94000000",
+    "refunded": "6000000",
+    "review_window_secs": "45",
+    "title": "Landing page for a Jakarta coffee brand",
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "total": "100000000"
+  },
+  "milestonesA": [
+    {
+      "amount": "50000000",
+      "note": "Mockups: figma.com/file/orbit-demo",
+      "status": 2,
+      "submitted_at": "1797511554",
+      "title": "Design mockups"
+    },
+    {
+      "amount": "30000000",
+      "note": "API live: github.com/example/coffee-api",
+      "status": 2,
+      "submitted_at": "1797511574",
+      "title": "Build API"
+    },
+    {
+      "amount": "20000000",
+      "note": "Site launched, docs in repo",
+      "status": 5,
+      "submitted_at": "1797511644",
+      "title": "Launch + docs"
+    }
+  ],
+  "escrowLockedA": "0",
+  "jobB": {
+    "arbiter": "GCW4FNIPGN5R75AOXDBGA7SWOO6EDOTF2TC6QSWGX2PCFOKNUO5OGZTZ",
+    "cancelled": false,
+    "client": "GAKXHLBQSLIINUS445QLZ2EL7ZI2CPD7E6MNMPKMJ3A2TLZTWEX2LWTE",
+    "created_at": "1797511544",
+    "deadline": "1797511689",
+    "freelancer": "GCD5N2OYQAWFZA3EY2U6BUHGO3KFT5PVVRX6SHZCYBQNR5QCZFJ2R7MU",
+    "funded": true,
+    "paid_out": "0",
+    "refunded": "80000000",
+    "review_window_secs": "45",
+    "title": "Logo refresh (client will go quiet)",
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "total": "80000000"
+  },
+  "milestonesB": [
+    {
+      "amount": "40000000",
+      "note": "",
+      "status": 4,
+      "submitted_at": "0",
+      "title": "Concepts"
+    },
+    {
+      "amount": "40000000",
+      "note": "",
+      "status": 4,
+      "submitted_at": "0",
+      "title": "Final files"
+    }
+  ],
+  "balancesEnd": {
+    "client": "9983.9850334",
+    "freelancer": "10009.3922914"
+  },
+  "finishedAt": "2026-12-17T12:48:34.478Z"
+}
